@@ -75,7 +75,7 @@ svg text{fill:var(--mute);font-size:11px}
 .pp-page{
  position:fixed;
  inset:0;
- background:rgba(0,0,0,.68);
+ background:#000;
  color:#fff;
  z-index:100;
  display:none;
@@ -214,8 +214,7 @@ svg text{fill:var(--mute);font-size:11px}
 <!-- SEZIONE 1: HOME -->
 <section class="view on" id="view-home">
  <div class="card"><h2>Contanti e carta</h2><div id="pie"></div></div>
- <div class="card"><h2>Andamento nel tempo</h2><div class="sc" id="chart"></div>
-  <button class="btn" onclick="snap()">Salva l'aggiornamento di oggi</button></div>
+ <div class="card"><h2>Andamento nel tempo</h2><div class="sc" id="chart"></div></div>
 </section>
 
 <!-- SEZIONE 2: DENARO TOTALE -->
@@ -453,11 +452,24 @@ function impostaContanti(target){
  S.tagli=nuovi;
 }
 
+function aggiornaContanti(delta){
+ const target=Math.max(0,Math.round((cash()+delta)*100)/100);
+ impostaContanti(target);
+}
+
+/* Disegno generale della pagina */
 function draw(){
  $('tot').textContent=eur(tutto());
- const last=S.sto.length?S.sto[S.sto.length-1]:null;
- $('sub').textContent=last&&last.t!=null
-  ?`Ultimo aggiornamento salvato: ${eur(last.t)} il ${last.d.split('-').reverse().join('/')}`
+
+ /*
+  * La Home prende l'ultimo movimento dallo Storico.
+  * Se non esistono movimenti, mostra il testo iniziale.
+  */
+ const ultimiMovimenti=S.mov.slice().sort((a,b)=>a.d.localeCompare(b.d));
+ const last=ultimiMovimenti.length?ultimiMovimenti[ultimiMovimenti.length-1]:null;
+
+ $('sub').textContent=last
+  ?`Ultimo aggiornamento salvato: ${eur(last.totDopo!=null?last.totDopo:tutto())} il ${fmtDate(last.d)}`
   :'Contanti + carta';
 
  $('tc').textContent=eur(cash());
@@ -603,11 +615,6 @@ window.setSrc=s=>{
  $('src-contanti').classList.toggle('on',s==='contanti');
 };
 
-function aggiornaContanti(delta){
- const target=Math.max(0,Math.round((cash()+delta)*100)/100);
- impostaContanti(target);
-}
-
 /* Salvataggio protetto dai doppi clic */
 window.savePayPal=async e=>{
  e.preventDefault();
@@ -642,7 +649,8 @@ window.savePayPal=async e=>{
    d:nowLocal(),
    v:delta,
    m:mot,
-   c:ppSrc==='carta'?'Carta':'Contanti'
+   c:ppSrc==='carta'?'Carta':'Contanti',
+   totDopo:Math.round(tutto()*100)/100
   });
 
   syncSnap();
@@ -704,34 +712,45 @@ window.salvaTotale=async()=>{
  const oldCarta=snapBefore.carta;
  const diff=Math.round((newTot-oldTot)*100)/100;
 
- if(Math.abs(newCash-oldCash)>0.001||Math.abs(newCarta-oldCarta)>0.001){
-  const parti=[];
-  if(Math.abs(newCash-oldCash)>0.001)parti.push(`Contanti: ${eur(oldCash)} → ${eur(newCash)}`);
-  if(Math.abs(newCarta-oldCarta)>0.001)parti.push(`Carta: ${eur(oldCarta)} → ${eur(newCarta)}`);
+ const oldState=JSON.parse(JSON.stringify(S));
 
-  S.mov.push({
-   d:nowLocal(),
-   v:diff,
-   m:'Aggiornamento saldo tramite app',
-   c:'Saldo',
-   prima:oldTot,
-   dopo:newTot,
-   primaContanti:oldCash,
-   dopoContanti:newCash,
-   primaCarta:oldCarta,
-   dopoCarta:newCarta,
-   det:parti.join(' · ')
-  });
+ try{
+  if(Math.abs(newCash-oldCash)>0.001||Math.abs(newCarta-oldCarta)>0.001){
+   const parti=[];
+   if(Math.abs(newCash-oldCash)>0.001)parti.push(`Contanti: ${eur(oldCash)} → ${eur(newCash)}`);
+   if(Math.abs(newCarta-oldCarta)>0.001)parti.push(`Carta: ${eur(oldCarta)} → ${eur(newCarta)}`);
+
+   S.mov.push({
+    d:nowLocal(),
+    v:diff,
+    m:'Aggiornamento saldo tramite app',
+    c:'Saldo',
+    prima:oldTot,
+    dopo:newTot,
+    primaContanti:oldCash,
+    dopoContanti:newCash,
+    primaCarta:oldCarta,
+    dopoCarta:newCarta,
+    totDopo:newTot,
+    det:parti.join(' · ')
+   });
+  }
+
+  await save();
+
+  dirtyTagli={};
+  dirtyCarta=false;
+  syncSnap();
+  draw();
+
+  $('save-msg').textContent='✓ Modifiche salvate!';
+  setTimeout(()=>{$('save-msg').textContent=''},2000);
+
+ }catch(error){
+  S=oldState;
+  draw();
+  console.error('Errore durante il salvataggio del saldo:',error);
  }
-
- dirtyTagli={};
- dirtyCarta=false;
- syncSnap();
-
- await save();
- draw();
- $('save-msg').textContent='✓ Modifiche salvate!';
- setTimeout(()=>{$('save-msg').textContent=''},2000);
 };
 
 /* Annullamento movimento: ripristina anche il saldo */
@@ -766,14 +785,6 @@ window.del=async i=>{
   draw();
   console.error('Errore durante l’annullamento del movimento:',error);
  }
-};
-
-window.snap=async()=>{
- const d=new Date().toISOString().slice(0,10);
- S.sto=S.sto.filter(x=>x.d!==d);
- S.sto.push({d,c:cash(),t:tutto()});
- await save();
- draw();
 };
 
 function dl(name,txt,type){
