@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -72,13 +71,38 @@ svg text{fill:var(--mute);font-size:11px}
 .qbtn.in{background:rgba(16,185,129,.14);color:var(--g);border:1.5px solid var(--g)}
 .qbtn.out{background:rgba(201,48,44,.12);color:var(--r);border:1.5px solid var(--r)}
 
-/* Schermata full-screen stile PayPal */
-.pp-page{position:fixed;inset:0;background:#000;color:#fff;z-index:100;display:none;flex-direction:column;justify-content:space-between;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+/* Schermata di inserimento: finestra compatta e centrata su tutti i dispositivi */
+.pp-page{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.68);
+ color:#fff;
+ z-index:100;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:16px;
+}
 .pp-page.on{display:flex}
-.pp-top{display:flex;align-items:center;justify-content:space-between}
+.pp-shell{
+ width:100%;
+ max-width:430px;
+ height:min(780px, calc(100dvh - 32px));
+ min-height:0;
+ background:#000;
+ color:#fff;
+ border-radius:28px;
+ padding:18px 18px calc(22px + env(safe-area-inset-bottom));
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ overflow-y:auto;
+ box-shadow:0 20px 70px rgba(0,0,0,.45);
+}
+.pp-top{display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .pp-close{width:46px;height:46px;border-radius:50%;border:0;background:#1c1c1e;color:#fff;font-size:1.35rem;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:auto}
 .pp-back{border:0;background:#1c1c1e;color:#fff;padding:10px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
-.pp-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 0}
+.pp-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 0;min-height:120px}
 .pp-amt{display:inline-flex;align-items:flex-start;justify-content:center;font-weight:800;letter-spacing:-.04em;line-height:1}
 .pp-amt .minus{font-size:clamp(3.2rem,14vw,4.6rem);color:#ff6b6b;margin-right:4px}
 .pp-amt .num{font-size:clamp(4rem,18vw,5.6rem);color:#fff}
@@ -91,13 +115,32 @@ svg text{fill:var(--mute);font-size:11px}
 .pp-key:active{background:#323236}
 .pp-next{width:100%;background:#fff;color:#000;border:0;border-radius:999px;padding:16px;font:inherit;font-size:1.08rem;font-weight:800;cursor:pointer}
 .pp-next:disabled{opacity:.35;pointer-events:none}
+.pp-next:disabled{cursor:wait}
 .pp-step2{width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .pp-recap{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;text-align:center}
 .pp-input{width:100%;background:#1c1c1e;border:1.5px solid #2c2c2e;color:#fff;border-radius:16px;padding:15px 16px;font:inherit;font-size:1rem}
 .pp-input::placeholder{color:#8e8e93}
 .pp-src-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pp-src{background:#1c1c1e;border:2px solid #2c2c2e;color:#fff;border-radius:16px;padding:14px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+.pp-src{
+ background:#1c1c1e;
+ border:2px solid #2c2c2e;
+ color:#fff;
+ border-radius:16px;
+ padding:14px;
+ font:inherit;
+ font-weight:800;
+ font-size:1rem;
+ cursor:pointer;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:9px;
+ transition:background .15s,border-color .15s;
+}
+.pp-src .src-icon{font-size:1.25rem;line-height:1}
 .pp-src.on{background:#fff;color:#000;border-color:#fff}
+.pp-src:disabled{opacity:.5;cursor:wait}
+#pp-save-btn:disabled{opacity:.55;cursor:wait}
 
 /* Accesso Google */
 .auth-screen{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -111,6 +154,21 @@ svg text{fill:var(--mute);font-size:11px}
 .user-info strong{display:block;font-size:.95rem}
 .user-info span{display:block;color:var(--mute);font-size:.8rem;overflow-wrap:anywhere}
 .sync-info{font-size:.78rem;color:var(--mute);margin-top:auto;padding:12px 4px}
+
+@media(max-width:480px){
+ .pp-page{padding:10px}
+ .pp-shell{
+  width:100%;
+  height:min(780px,calc(100dvh - 20px));
+  border-radius:24px;
+  padding:14px 14px calc(16px + env(safe-area-inset-bottom));
+ }
+ .pp-key{height:clamp(46px,7.5vh,54px)}
+ .pp-chips{gap:7px;margin-bottom:10px}
+ .pp-chip{padding:11px 4px;font-size:.9rem}
+ .pp-pad{gap:8px;margin-bottom:12px}
+ .pp-step2{gap:12px}
+}
 </style>
 </head>
 <body>
@@ -199,55 +257,61 @@ svg text{fill:var(--mute);font-size:11px}
 </section>
 </main>
 
-<!-- SCHERMATA FULL-SCREEN INSERIMENTO (STILE PAYPAL) -->
+<!-- FINESTRA INSERIMENTO -->
 <div class="pp-page" id="pp-page" role="dialog" aria-modal="true" aria-label="Inserisci importo">
- <div class="pp-top">
-  <button type="button" class="pp-back" id="pp-back" style="display:none" onclick="ppStep(1)">‹ Indietro</button>
-  <button type="button" class="pp-close" onclick="closePayPal()" aria-label="Chiudi">✕</button>
- </div>
+ <div class="pp-shell">
+  <div class="pp-top">
+   <button type="button" class="pp-back" id="pp-back" style="display:none" onclick="ppStep(1)">‹ Indietro</button>
+   <button type="button" class="pp-close" onclick="closePayPal()" aria-label="Chiudi">✕</button>
+  </div>
 
- <div id="pp-s1" style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
-  <div class="pp-center">
-   <div class="pp-amt">
-    <span class="minus" id="pp-minus" style="display:none">−</span>
-    <span class="num" id="pp-display">0</span>
-    <span class="cur">€</span>
+  <div id="pp-s1" style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+   <div class="pp-center">
+    <div class="pp-amt">
+     <span class="minus" id="pp-minus" style="display:none">−</span>
+     <span class="num" id="pp-display">0</span>
+     <span class="cur">€</span>
+    </div>
+   </div>
+   <div>
+    <div class="pp-chips">
+     <button type="button" class="pp-chip" onclick="ppSet(10)">10 €</button>
+     <button type="button" class="pp-chip" onclick="ppSet(25)">25 €</button>
+     <button type="button" class="pp-chip" onclick="ppSet(50)">50 €</button>
+     <button type="button" class="pp-chip" onclick="ppSet(100)">100 €</button>
+    </div>
+    <div class="pp-pad">
+     <button type="button" class="pp-key" onclick="ppKey('1')">1</button>
+     <button type="button" class="pp-key" onclick="ppKey('2')">2</button>
+     <button type="button" class="pp-key" onclick="ppKey('3')">3</button>
+     <button type="button" class="pp-key" onclick="ppKey('4')">4</button>
+     <button type="button" class="pp-key" onclick="ppKey('5')">5</button>
+     <button type="button" class="pp-key" onclick="ppKey('6')">6</button>
+     <button type="button" class="pp-key" onclick="ppKey('7')">7</button>
+     <button type="button" class="pp-key" onclick="ppKey('8')">8</button>
+     <button type="button" class="pp-key" onclick="ppKey('9')">9</button>
+     <button type="button" class="pp-key" onclick="ppKey(',')">,</button>
+     <button type="button" class="pp-key" onclick="ppKey('0')">0</button>
+     <button type="button" class="pp-key" onclick="ppDel()" aria-label="Cancella">⌫</button>
+    </div>
+    <button type="button" class="pp-next" id="pp-next-btn" disabled onclick="ppStep(2)">Avanti</button>
    </div>
   </div>
-  <div>
-   <div class="pp-chips">
-    <button type="button" class="pp-chip" onclick="ppSet(10)">10 €</button>
-    <button type="button" class="pp-chip" onclick="ppSet(25)">25 €</button>
-    <button type="button" class="pp-chip" onclick="ppSet(50)">50 €</button>
-    <button type="button" class="pp-chip" onclick="ppSet(100)">100 €</button>
-   </div>
-   <div class="pp-pad">
-    <button type="button" class="pp-key" onclick="ppKey('1')">1</button>
-    <button type="button" class="pp-key" onclick="ppKey('2')">2</button>
-    <button type="button" class="pp-key" onclick="ppKey('3')">3</button>
-    <button type="button" class="pp-key" onclick="ppKey('4')">4</button>
-    <button type="button" class="pp-key" onclick="ppKey('5')">5</button>
-    <button type="button" class="pp-key" onclick="ppKey('6')">6</button>
-    <button type="button" class="pp-key" onclick="ppKey('7')">7</button>
-    <button type="button" class="pp-key" onclick="ppKey('8')">8</button>
-    <button type="button" class="pp-key" onclick="ppKey('9')">9</button>
-    <button type="button" class="pp-key" onclick="ppKey(',')">,</button>
-    <button type="button" class="pp-key" onclick="ppKey('0')">0</button>
-    <button type="button" class="pp-key" onclick="ppDel()" aria-label="Cancella">⌫</button>
-   </div>
-   <button type="button" class="pp-next" id="pp-next-btn" disabled onclick="ppStep(2)">Avanti</button>
-  </div>
- </div>
 
- <form id="pp-s2" class="pp-step2" style="display:none;flex:1;justify-content:center" onsubmit="savePayPal(event)">
-  <div class="pp-recap" id="pp-recap"></div>
-  <input id="pp-mot" class="pp-input" placeholder="Motivazione (facoltativa)">
-  <div class="pp-src-grid">
-   <button type="button" class="pp-src on" id="src-carta" onclick="setSrc('carta')">Carta</button>
-   <button type="button" class="pp-src" id="src-contanti" onclick="setSrc('contanti')">Contanti</button>
-  </div>
-  <button type="submit" class="pp-next" id="pp-save-btn">Salva entrata</button>
- </form>
+  <form id="pp-s2" class="pp-step2" style="display:none;flex:1;justify-content:center" onsubmit="savePayPal(event)">
+   <div class="pp-recap" id="pp-recap"></div>
+   <input id="pp-mot" class="pp-input" placeholder="Motivazione (facoltativa)">
+   <div class="pp-src-grid">
+    <button type="button" class="pp-src on" id="src-carta" onclick="setSrc('carta')">
+     <span class="src-icon" aria-hidden="true">💳</span><span>Carta</span>
+    </button>
+    <button type="button" class="pp-src" id="src-contanti" onclick="setSrc('contanti')">
+     <span class="src-icon" aria-hidden="true">💵</span><span>Contanti</span>
+    </button>
+   </div>
+   <button type="submit" class="pp-next" id="pp-save-btn">Salva entrata</button>
+  </form>
+ </div>
 </div>
 
 <script type="module">
@@ -289,15 +353,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const TAGLI=[0.5,1,2,5,10,20,50,100,200,500];
 const KEY='imieisoldi.v1';
 const cacheKey=uid=>KEY+'.'+uid;
+const RESET_VERSION=1;
 
+/* Ogni account parte da zero */
 const iniziale=()=>({
- tagli:{0.5:10,1:12,2:3,5:1,10:0,20:8,50:7,100:0,200:0,500:0},
- carta:627,
- mov:[
-  {d:ser(46198),v:-10,m:'Barella serata',c:'Serata'},
-  {d:ser(46199),v:-800,m:'Messi nelle poste',c:'Risparmio'}
- ],
- sto:[[46143,1205,null],[46193,1104,1811],[46199,270,982],[46210,301,1044],[46215,289.5,1027],[46229,460.5,1358],[46234,439.5,1338],[46285,574.5,1365],[46288,564.5,1132.5],[46304,628.5,1237],[46343,538,1165]].map(a=>({d:ser(a[0]),c:a[1],t:a[2]}))
+ tagli:{0.5:0,1:0,2:0,5:0,10:0,20:0,50:0,100:0,200:0,500:0},
+ carta:0,
+ mov:[],
+ sto:[]
 });
 
 let S=iniziale();
@@ -307,6 +370,7 @@ let authRun=0;
 let dirtyTagli={},dirtyCarta=false;
 let snapBefore={cash:0,carta:0,tot:0};
 let ppTipo=1,ppRaw='0',ppSrc='carta';
+let ppSaving=false;
 let saveQueue=Promise.resolve();
 
 function cacheSave(uid=currentUser?.uid){
@@ -340,18 +404,21 @@ function save(){
   carta:+S.carta||0,
   mov:S.mov||[],
   sto:S.sto||[],
+  resetVersion:RESET_VERSION,
   updatedAt:new Date().toISOString()
  };
 
- saveQueue=saveQueue.then(async()=>{
+ const task=saveQueue.then(async()=>{
   if(!currentUser||currentUser.uid!==uid)return;
   await setDoc(walletRef(uid),data,{merge:true});
   if(currentUser?.uid===uid)$('sync-info').textContent='Dati sincronizzati con Firebase';
- }).catch(error=>{
+ });
+
+ saveQueue=task.catch(error=>{
   showCloudError(error);
  });
 
- return saveQueue;
+ return task;
 }
 
 function nowLocal(){
@@ -370,6 +437,20 @@ function cash(){
 
 function tutto(){
  return cash()+(+S.carta||0);
+}
+
+/* Imposta un totale contanti preciso */
+function impostaContanti(target){
+ let rem=Math.max(0,Math.round(target*100)/100);
+ const nuovi={};
+
+ for(const t of [...TAGLI].sort((a,b)=>b-a)){
+  const q=Math.floor((rem+1e-6)/t);
+  nuovi[t]=q;
+  rem=Math.round((rem-q*t)*100)/100;
+ }
+
+ S.tagli=nuovi;
 }
 
 function draw(){
@@ -459,7 +540,7 @@ window.subMov=st=>{
  $('mov-storico').style.display=st==='storico'?'block':'none';
 };
 
-/* Logica pagina full-screen PayPal */
+/* Logica inserimento movimento */
 const ppVal=()=>parseFloat(ppRaw.replace(',','.'))||0;
 
 function ppRender(){
@@ -469,14 +550,21 @@ function ppRender(){
 }
 
 window.openPayPal=tipo=>{
+ if(ppSaving)return;
  ppTipo=tipo;ppRaw='0';ppSrc='carta';
  $('pp-mot').value='';
+ $('pp-save-btn').disabled=false;
+ $('pp-save-btn').textContent=tipo===1?'Salva entrata':'Salva uscita';
  setSrc('carta');
  ppStep(1);ppRender();
  $('pp-page').classList.add('on');
 };
 
-window.closePayPal=()=>{$('pp-page').classList.remove('on')};
+window.closePayPal=()=>{
+ if(ppSaving)return;
+ $('pp-page').classList.remove('on');
+};
+
 window.ppSet=n=>{ppRaw=String(n);ppRender()};
 
 window.ppKey=k=>{
@@ -496,6 +584,7 @@ window.ppDel=()=>{
 };
 
 window.ppStep=step=>{
+ if(ppSaving)return;
  const is1=step===1;
  $('pp-s1').style.display=is1?'flex':'none';
  $('pp-s2').style.display=is1?'none':'flex';
@@ -508,6 +597,7 @@ window.ppStep=step=>{
 };
 
 window.setSrc=s=>{
+ if(ppSaving)return;
  ppSrc=s;
  $('src-carta').classList.toggle('on',s==='carta');
  $('src-contanti').classList.toggle('on',s==='contanti');
@@ -515,36 +605,64 @@ window.setSrc=s=>{
 
 function aggiornaContanti(delta){
  const target=Math.max(0,Math.round((cash()+delta)*100)/100);
- let rem=target;
- const nuovi={};
- for(const t of [...TAGLI].sort((a,b)=>b-a)){
-  const q=Math.floor((rem+1e-6)/t);
-  nuovi[t]=q;
-  rem=Math.round((rem-q*t)*100)/100;
- }
- S.tagli=nuovi;
+ impostaContanti(target);
 }
 
+/* Salvataggio protetto dai doppi clic */
 window.savePayPal=async e=>{
  e.preventDefault();
+
+ if(ppSaving)return;
+
  const v=ppVal();
  if(!v)return;
 
- const delta=Math.round(v*ppTipo*100)/100;
- const mot=$('pp-mot').value.trim()||(ppTipo===1?'Entrata':'Uscita');
+ ppSaving=true;
 
- if(ppSrc==='carta'){
-  S.carta=Math.max(0,Math.round(((+S.carta||0)+delta)*100)/100);
- }else{
-  aggiornaContanti(delta);
+ const saveBtn=$('pp-save-btn');
+ saveBtn.disabled=true;
+ saveBtn.textContent='Salvataggio...';
+
+ $('src-carta').disabled=true;
+ $('src-contanti').disabled=true;
+
+ const oldState=JSON.parse(JSON.stringify(S));
+
+ try{
+  const delta=Math.round(v*ppTipo*100)/100;
+  const mot=$('pp-mot').value.trim()||(ppTipo===1?'Entrata':'Uscita');
+
+  if(ppSrc==='carta'){
+   S.carta=Math.max(0,Math.round(((+S.carta||0)+delta)*100)/100);
+  }else{
+   aggiornaContanti(delta);
+  }
+
+  S.mov.push({
+   d:nowLocal(),
+   v:delta,
+   m:mot,
+   c:ppSrc==='carta'?'Carta':'Contanti'
+  });
+
+  syncSnap();
+  await save();
+
+  $('pp-page').classList.remove('on');
+  draw();
+  subMov('storico');
+
+ }catch(error){
+  S=oldState;
+  draw();
+  console.error('Errore durante il salvataggio del movimento:',error);
+ }finally{
+  ppSaving=false;
+  saveBtn.disabled=false;
+  saveBtn.textContent=ppTipo===1?'Salva entrata':'Salva uscita';
+  $('src-carta').disabled=false;
+  $('src-contanti').disabled=false;
  }
-
- S.mov.push({d:nowLocal(),v:delta,m:mot,c:ppSrc==='carta'?'Carta':'Contanti'});
- syncSnap();
- await save();
- closePayPal();
- draw();
- subMov('storico');
 };
 
 document.addEventListener('keydown',e=>{
@@ -581,28 +699,73 @@ window.salvaTotale=async()=>{
  const newCarta=Math.round((+S.carta||0)*100)/100;
  const newTot=Math.round((newCash+newCarta)*100)/100;
  const oldTot=Math.round(snapBefore.tot*100)/100;
+
+ const oldCash=snapBefore.cash;
+ const oldCarta=snapBefore.carta;
  const diff=Math.round((newTot-oldTot)*100)/100;
 
- if(Math.abs(newCash-snapBefore.cash)>0.001||Math.abs(newCarta-snapBefore.carta)>0.001){
+ if(Math.abs(newCash-oldCash)>0.001||Math.abs(newCarta-oldCarta)>0.001){
   const parti=[];
-  if(Math.abs(newCash-snapBefore.cash)>0.001)parti.push(`Contanti: ${eur(snapBefore.cash)} → ${eur(newCash)}`);
-  if(Math.abs(newCarta-snapBefore.carta)>0.001)parti.push(`Carta: ${eur(snapBefore.carta)} → ${eur(newCarta)}`);
-  S.mov.push({d:nowLocal(),v:diff,m:'Aggiornamento saldo tramite app',c:'Saldo',prima:oldTot,dopo:newTot,det:parti.join(' · ')});
+  if(Math.abs(newCash-oldCash)>0.001)parti.push(`Contanti: ${eur(oldCash)} → ${eur(newCash)}`);
+  if(Math.abs(newCarta-oldCarta)>0.001)parti.push(`Carta: ${eur(oldCarta)} → ${eur(newCarta)}`);
+
+  S.mov.push({
+   d:nowLocal(),
+   v:diff,
+   m:'Aggiornamento saldo tramite app',
+   c:'Saldo',
+   prima:oldTot,
+   dopo:newTot,
+   primaContanti:oldCash,
+   dopoContanti:newCash,
+   primaCarta:oldCarta,
+   dopoCarta:newCarta,
+   det:parti.join(' · ')
+  });
  }
 
  dirtyTagli={};
  dirtyCarta=false;
  syncSnap();
+
  await save();
  draw();
  $('save-msg').textContent='✓ Modifiche salvate!';
  setTimeout(()=>{$('save-msg').textContent=''},2000);
 };
 
+/* Annullamento movimento: ripristina anche il saldo */
 window.del=async i=>{
- S.mov.splice(i,1);
- await save();
- draw();
+ const movimento=S.mov[i];
+ if(!movimento)return;
+
+ const oldState=JSON.parse(JSON.stringify(S));
+
+ try{
+  if(movimento.c==='Carta'){
+   S.carta=Math.max(0,Math.round(((+S.carta||0)-movimento.v)*100)/100);
+  }else if(movimento.c==='Contanti'){
+   aggiornaContanti(-movimento.v);
+  }else if(
+   movimento.c==='Saldo' &&
+   movimento.primaContanti!=null &&
+   movimento.primaCarta!=null
+  ){
+   impostaContanti(+movimento.primaContanti||0);
+   S.carta=Math.max(0,+movimento.primaCarta||0);
+  }
+
+  S.mov.splice(i,1);
+  syncSnap();
+
+  await save();
+  draw();
+
+ }catch(error){
+  S=oldState;
+  draw();
+  console.error('Errore durante l’annullamento del movimento:',error);
+ }
 };
 
 window.snap=async()=>{
@@ -671,7 +834,6 @@ window.loginGoogle=async()=>{
   await signInWithPopup(auth,provider);
  }catch(e){
   if(e?.code==='auth/popup-closed-by-user'||e?.code==='auth/cancelled-popup-request'){
-   // L'utente ha chiuso il popup: nessun messaggio di errore.
   }else if(e?.code==='auth/popup-blocked'||e?.code==='auth/operation-not-supported-in-this-environment'){
    showAuthError('Il popup di Google è stato bloccato. Consenti i popup per questo sito oppure apri la pagina con un browser normale.');
   }else if(e?.code==='auth/unauthorized-domain'){
@@ -719,7 +881,6 @@ onAuthStateChanged(auth,async user=>{
  $('user-email').textContent=user.email||('ID: '+user.uid);
 
  try{
-  // Salva il profilo associandolo esclusivamente all'UID Firebase.
   await setDoc(profileRef(user.uid),{
    uid:user.uid,
    nome:user.displayName||'',
@@ -735,37 +896,27 @@ onAuthStateChanged(auth,async user=>{
 
   if(run!==authRun||currentUser?.uid!==user.uid)return;
 
-  if(!initialSnap.exists()){
-   let firstData=null;
+  const walletData=initialSnap.exists()?initialSnap.data():null;
 
-   // Recupera i vecchi dati locali solo per la prima migrazione.
-   try{
-    const scoped=localStorage.getItem(cacheKey(user.uid));
-    const legacy=localStorage.getItem(KEY);
-    if(scoped){
-     const parsed=JSON.parse(scoped);
-     if(parsed&&parsed.tagli&&parsed.mov)firstData=parsed;
-    }
-    if(!firstData&&legacy){
-     const parsed=JSON.parse(legacy);
-     if(parsed&&parsed.tagli&&parsed.mov)firstData=parsed;
-    }
-   }catch(e){}
-
-   if(!firstData)firstData=iniziale();
+  /*
+   * Azzeramento una tantum:
+   * gli account già esistenti vengono ripuliti una sola volta.
+   * Gli account nuovi vengono creati direttamente a zero.
+   */
+  if(!initialSnap.exists()||walletData.resetVersion!==RESET_VERSION){
+   const zero=iniziale();
 
    await setDoc(ref,{
-    tagli:firstData.tagli||{},
-    carta:+firstData.carta||0,
-    mov:firstData.mov||[],
-    sto:firstData.sto||[],
-    createdAt:new Date().toISOString(),
+    tagli:zero.tagli,
+    carta:0,
+    mov:[],
+    sto:[],
+    resetVersion:RESET_VERSION,
+    createdAt:walletData?.createdAt||new Date().toISOString(),
     updatedAt:new Date().toISOString()
    });
   }
 
-  // Elimina la vecchia cache non associata a un account:
-  // da questo momento i dati locali sono separati per UID.
   try{localStorage.removeItem(KEY)}catch(e){}
 
   if(run!==authRun||currentUser?.uid!==user.uid)return;
@@ -776,13 +927,13 @@ onAuthStateChanged(auth,async user=>{
    if(snap.exists()){
     const d=snap.data();
     S={
-     tagli:d.tagli||{},
+     tagli:d.tagli||iniziale().tagli,
      carta:+d.carta||0,
      mov:d.mov||[],
      sto:d.sto||[]
     };
    }else{
-    S={tagli:{},carta:0,mov:[],sto:[]};
+    S=iniziale();
    }
 
    dirtyTagli={};
