@@ -280,7 +280,7 @@ provider.setCustomParameters({prompt:'select_account'});
 const db = getFirestore(firebaseApp);
 
 const walletRef = uid => doc(db,'artifacts',appId,'users',uid,'wallet','state');
-const profileRef = uid => doc(db,'artifacts',appId,'users',uid,'profile');
+const profileRef = uid => doc(db,'artifacts',appId,'users',uid,'profile','data');
 
 const $=id=>document.getElementById(id);
 const eur=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n||0);
